@@ -1,0 +1,54 @@
+# ==========================================
+# D'FREDDY PARRILLADA - GITIGNORE
+# ==========================================
+
+# --- Sistema Operativo ---
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# --- Editores de Código ---
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-workspace
+*.sublime-project
+
+# --- Dependencias y Build (Por si a futuro usas npm/vite) ---
+node_modules/
+dist/
+build/
+.cache/
+.parcel-cache/
+.npm/
+yarn-error.log
+
+# --- Variables de Entorno y Secretos ---
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# --- Logs ---
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Archivos temporales ---
+*.tmp
+*.temp
