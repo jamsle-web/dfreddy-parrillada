@@ -72,12 +72,7 @@
   });
 
   const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
-
   const encode = (str) => encodeURIComponent(str);
-
-  const prefersReducedTransparency = win.matchMedia(
-    "(prefers-reduced-transparency: reduce)"
-  ).matches;
 
   /* =========================================================
      02. BOOT
@@ -358,9 +353,6 @@
 
   const carousels = $$("[data-carousel]");
 
-  /**
-   * Actualiza el ancho de la barra de progreso y aria-valuenow.
-   */
   function updateCarouselProgress(track) {
     if (!track) return;
 
@@ -372,16 +364,12 @@
 
     const bar = $("span", progress);
     const maxScroll = track.scrollWidth - track.clientWidth;
-    const pct =
-      maxScroll > 0 ? (track.scrollLeft / maxScroll) * 100 : 0;
+    const pct = maxScroll > 0 ? (track.scrollLeft / maxScroll) * 100 : 0;
 
     if (bar) bar.style.width = `${clamp(pct, 0, 100)}%`;
     progress.setAttribute("aria-valuenow", String(Math.round(pct)));
   }
 
-  /**
-   * Avanza el carrusel un "page" (una card).
-   */
   function scrollCarousel(track, direction) {
     if (!track) return;
 
@@ -407,11 +395,9 @@
     const nextBtn = $("[data-carousel-next]", wrapper);
     const hint = $("[data-carousel-hint]", wrapper);
 
-    // Flechas
     prevBtn?.addEventListener("click", () => scrollCarousel(track, -1));
     nextBtn?.addEventListener("click", () => scrollCarousel(track, 1));
 
-    // Progreso
     let scrollRaf = null;
     track.addEventListener(
       "scroll",
@@ -420,7 +406,6 @@
         scrollRaf = requestAnimationFrame(() => {
           updateCarouselProgress(track);
 
-          // Hint dinámico: "Desliza 01 → 05" o "Fin"
           if (hint) {
             const maxScroll = track.scrollWidth - track.clientWidth;
             const atEnd = maxScroll > 0 && track.scrollLeft >= maxScroll - 4;
@@ -429,9 +414,9 @@
             if (atEnd) {
               hint.textContent = "FIN · CONSULTA EL MENÚ COMPLETO →";
             } else if (atStart) {
-              hint.textContent = "DESLIZA 01 → 05";
+              hint.textContent = "DESLIZA 01 → 04";
             } else {
-              hint.textContent = "DESLIZA 01 → 05";
+              hint.textContent = "DESLIZA 01 → 04";
             }
           }
         });
@@ -479,7 +464,6 @@
 
     track.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "mouse") {
-        // Permitir drag solo con botón izquierdo
         if (e.button !== 0) return;
       }
       onDown(e.clientX);
@@ -509,7 +493,6 @@
       true
     );
 
-    // Init
     updateCarouselProgress(track);
   });
 
@@ -527,9 +510,7 @@
       const ref = btn.dataset.orderRef || "";
       const refText = ref ? ` (ref. ${ref})` : "";
 
-      const message =
-        `Hola, quiero pedir *${item}*${refText}. ¿Está disponible?`;
-
+      const message = `Hola, quiero pedir *${item}*${refText}. ¿Está disponible?`;
       const url = `https://wa.me/${CONFIG.whatsappNumber}?text=${encode(message)}`;
 
       win.open(url, "_blank", "noopener,noreferrer");
@@ -591,7 +572,6 @@
       label = `ABIERTO AHORA · ${pad(today.open)}:00–${pad(today.close)}:00`;
       statusDot.dataset.state = "open";
     } else {
-      // Buscar próxima apertura
       let nextDay = day;
       let next = null;
 
@@ -631,8 +611,7 @@
   }
 
   updateStatus();
-  // Actualizar cada 60s
-  setInterval(updateStatus, 60_000);
+  setInterval(updateStatus, 60_000); // Actualizar cada 60s
 
   /* =========================================================
      13. IMAGE FALLBACK
@@ -697,11 +676,9 @@
         const nx = (e.clientX - rect.left) / rect.width - 0.5;
         const ny = (e.clientY - rect.top) / rect.height - 0.5;
 
-        // Solo si GSAP no está controlando el hero
         if (win.gsap) return;
 
-        heroImage.style.transform =
-          `scale(1.06) translate3d(${nx * -10}px, ${ny * -8}px, 0)`;
+        heroImage.style.transform = `scale(1.06) translate3d(${nx * -10}px, ${ny * -8}px, 0)`;
       });
     };
 
@@ -747,9 +724,7 @@
 
     gsap.registerPlugin(ScrollTrigger);
 
-    // Parallax hero (solo desktop)
     if (heroImage && desktopMotion) {
-      // Limpiar transform inline del pointer depth
       heroImage.style.transform = "";
 
       gsap.to(heroImage, {
@@ -765,7 +740,6 @@
       });
     }
 
-    // Parallax statement + final CTA
     if (desktopMotion) {
       $$(".statement-image img, .final-cta-bg").forEach((img) => {
         const trigger = img.closest("section");
@@ -788,7 +762,6 @@
       });
     }
 
-    // Zoom-in suave en cards
     $$(".signature-card, .gallery-item").forEach((card) => {
       const img = card.querySelector("img");
       if (!img) return;
@@ -812,12 +785,10 @@
     ScrollTrigger.refresh();
   }
 
-  // GSAP puede cargar tarde (CDN). Esperar a load si no está listo.
   if (win.gsap && win.ScrollTrigger) {
     initGSAP();
   } else {
     win.addEventListener("load", () => {
-      // Pequeño delay para asegurar registro
       setTimeout(initGSAP, 50);
     });
   }
@@ -826,7 +797,6 @@
      18. CLEANUP / OBSERVERS
   ========================================================= */
 
-  // Recalcular progreso al cambiar tamaño (cards responsive)
   win.addEventListener(
     "resize",
     () => {
@@ -838,7 +808,6 @@
     { passive: true }
   );
 
-  // Si cambia prefers-reduced-motion, refrescar carruseles
   mqReduced.addEventListener?.("change", () => {
     carousels.forEach((wrapper) => {
       const track = $("[data-carousel-track]", wrapper);
